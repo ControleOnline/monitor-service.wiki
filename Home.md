@@ -1,1 +1,17 @@
 # monitor-service
+
+Monitor distribuído da Controle Online. Cada instância (`c3po.controleonline.com`, `r2d2.controleonline.com`...)
+roda sozinha, em hospedagem diferente, e checa os mesmos serviços: a redundância vem de vários monitores
+independentes, não de um servidor único.
+
+- Épica: [app-community#1848](https://github.com/ControleOnline/app-community/issues/1848)
+- Código aberto, como todos os repositórios da Controle Online. Nenhum segredo vai para o git.
+
+## Páginas
+
+- [[Instalacao]]: requisitos, PHP, primeira instalação.
+- [[Configuracao]]: `.env.local`, conexões MySQL e pasta `config/clients/`.
+- [[Endpoints]]: `/health` e `/monitor/run` (token, limite de tempo, resumo).
+- [[Cache-em-disco]]: como o monitor continua funcionando com o banco fora.
+- [[Deploy]]: build do `vendor/` e envio por FTP.
+- [[Fluxo-de-release]]: branches, RC e tags.
