@@ -14,6 +14,7 @@ independentes, não de um servidor único.
 - [[Autenticacao]]: papéis, login, primeiro super-admin e migrations.
 - [[Painel-admin]]: telas, permissões e a escolha por Twig simples.
 - [[Configuracao-do-cliente]]: arquivo por cliente, segredos, IAs e canais.
+- [[Banco-do-cliente]]: conexão com o banco do cliente e leitura das tenancies.
 - [[Endpoints]]: `/health` e `/monitor/run` (token, limite de tempo, resumo).
 - [[Cache-em-disco]]: como o monitor continua funcionando com o banco fora.
 - [[Deploy]]: build do `vendor/` e envio por FTP.
