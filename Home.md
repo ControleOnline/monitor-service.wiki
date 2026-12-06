@@ -16,6 +16,7 @@ independentes, não de um servidor único.
 - [[Configuracao-do-cliente]]: arquivo por cliente, segredos, IAs e canais.
 - [[Banco-do-cliente]]: conexão com o banco do cliente e leitura das tenancies.
 - [[Endpoints]]: `/health` e `/monitor/run` (token, limite de tempo, resumo).
+- [[Registro-e-checks]]: auto-registro do SDK, ciclo de checks, estado e tela de serviços.
 - [[Cache-em-disco]]: como o monitor continua funcionando com o banco fora.
 - [[Deploy]]: build do `vendor/` e envio por FTP.
 - [[Fluxo-de-release]]: branches, RC e tags.
