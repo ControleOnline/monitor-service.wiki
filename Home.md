@@ -11,6 +11,7 @@ independentes, não de um servidor único.
 
 - [[Instalacao]]: requisitos, PHP, primeira instalação.
 - [[Configuracao]]: `.env.local`, conexões MySQL e pasta `config/clients/`.
+- [[Autenticacao]]: papéis, login, primeiro super-admin e migrations.
 - [[Endpoints]]: `/health` e `/monitor/run` (token, limite de tempo, resumo).
 - [[Cache-em-disco]]: como o monitor continua funcionando com o banco fora.
 - [[Deploy]]: build do `vendor/` e envio por FTP.
