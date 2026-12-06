@@ -13,6 +13,7 @@ independentes, não de um servidor único.
 - [[Configuracao]]: `.env.local`, conexões MySQL e pasta `config/clients/`.
 - [[Autenticacao]]: papéis, login, primeiro super-admin e migrations.
 - [[Painel-admin]]: telas, permissões e a escolha por Twig simples.
+- [[Configuracao-do-cliente]]: arquivo por cliente, segredos, IAs e canais.
 - [[Endpoints]]: `/health` e `/monitor/run` (token, limite de tempo, resumo).
 - [[Cache-em-disco]]: como o monitor continua funcionando com o banco fora.
 - [[Deploy]]: build do `vendor/` e envio por FTP.
