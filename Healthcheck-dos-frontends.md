@@ -45,7 +45,7 @@ junto do `index.html`; o FTP sobe os dois.
 
 ## Recomendação
 
-**Opção 1**, com um complemento que já existe: monitor manual em `config/clients/<cliente>.yaml` fazendo `GET`
+**Opção 1**, com um complemento que já existe: monitor manual cadastrado no painel (**Configurações → Monitores**) fazendo `GET`
 no `index.html` (status 200). Juntos medem domínio, TLS, vhost, arquivos e versão publicada, sem PHP e sem
 infraestrutura nova. A opção 2 só se a Cloudflare for adotada por outros motivos.
 

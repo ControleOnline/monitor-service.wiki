@@ -2,14 +2,15 @@
 
 ## Modelo
 
-- `companies`: empresas (clientes do monitor). O `slug` nomeia o arquivo `config/clients/<slug>.yaml`.
+- `companies`: empresas (clientes do monitor). O `slug` é o id do cliente usado pelos agentes; a empresa guarda
+  só o hash do seu token de registro. O resto da configuração está em [[Configuracao-do-cliente]].
 - `users`: usuários do admin, ligados a uma empresa (o super-admin pode não ter empresa).
 - Senhas com o hash nativo do Symfony (`password_hashers: auto`); nunca em texto.
 
 | Papel | Pode |
 | --- | --- |
 | `super_admin` | Tudo, em todas as empresas; cria e desativa empresas. |
-| `company_admin` | Gerencia usuários, banco, IAs e canais **da própria empresa**. |
+| `company_admin` | Gerencia usuários, token, política de alertas, monitores, banco, IAs e canais **da própria empresa**. |
 | `user` | Consulta os dados da própria empresa. |
 
 O isolamento é feito pelos voters `CompanyVoter` (`COMPANY_VIEW`, `COMPANY_MANAGE`, `COMPANY_ADMINISTER`) e

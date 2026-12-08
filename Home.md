@@ -10,12 +10,12 @@ independentes, não de um servidor único.
 ## Páginas
 
 - [[Instalacao]]: requisitos, PHP, primeira instalação.
-- [[Configuracao]]: `.env.local`, conexões MySQL e pasta `config/clients/`.
+- [[Configuracao]]: `.env.local` e conexões MySQL.
 - [[Autenticacao]]: papéis, login, primeiro super-admin e migrations.
 - [[Painel-admin]]: telas, permissões e a escolha por Twig simples.
-- [[Configuracao-do-cliente]]: arquivo por cliente, segredos, IAs e canais.
+- [[Configuracao-do-cliente]]: tudo no banco: token da empresa, alertas, monitores, IAs, canais e usuários.
 - [[Banco-do-cliente]]: conexão com o banco do cliente e leitura das tenancies.
-- [[Endpoints]]: `/health` e `/monitor/run` (token, limite de tempo, resumo).
+- [[Endpoints]]: `/health`, `/monitor/run` (token, limite de tempo, resumo) e `/monitor/register`.
 - [[Registro-e-checks]]: auto-registro do SDK, ciclo de checks, estado e tela de serviços.
 - [[Alertas-e-IA]]: canais, anti-spam, circuit breaker e webhook assinado da IA.
 - [[Healthcheck-dos-frontends]]: proposta para os frontends (aguarda decisão do dono).

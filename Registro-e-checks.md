@@ -5,21 +5,23 @@ Task: [app-community#1855](https://github.com/ControleOnline/app-community/issue
 ## De onde vêm os serviços
 
 Cada execução de `/monitor/run` junta três fontes por cliente. Quando o mesmo id aparece em mais de uma,
-vale a primeira: arquivo > SDK > banco.
+vale a primeira: painel > SDK > banco.
 
 | Fonte | Origem | Contrato do SDK |
 |---|---|---|
-| `file` | `monitors:` do arquivo `config/clients/<cliente>.yaml` | só com `contract: true` |
+| `manual` | **Monitores** cadastrados no painel (tabela `monitors`) | só com `contract: true` |
 | `sdk` | auto-registro do [healthcheck-sdk](https://github.com/ControleOnline/healthcheck-sdk) | sempre |
 | `database` | tenancies do banco do cliente ([[Banco-do-cliente]]) | quando a URL termina em `/health` |
 
-Uma empresa com banco cadastrado e sem arquivo é monitorada com as configurações padrão.
+Toda empresa ativa entra no ciclo; sem política de alertas cadastrada, valem os padrões. A configuração é lida
+do banco pelo usuário só leitura, através do cache em disco (veja [[Configuracao-do-cliente]]).
 
 ## Auto-registro (`POST /monitor/register`)
 
-- Autenticação: `Authorization: Bearer <token de registro do cliente>`.
-- O token é gerado pelo company-admin em **Configurações → SDK de healthcheck** e aparece **uma única vez**.
-  No arquivo do cliente fica só o hash (`registration.token_hash: sha256:...`).
+- Autenticação: `Authorization: Bearer <token da empresa>`.
+- O token é gerado ao criar a empresa e em **Configurações → Gerar novo token**, e aparece **uma única vez**.
+  No banco fica só o hash (`companies.registration_token_hash = sha256:...`). A busca é feita no banco a cada
+  chamada, então um token novo vale na hora e o anterior deixa de valer. Empresa desativada: `401`.
 - Corpo (contrato `registration.schema.json` do SDK): `url`, `name`, `client`, `version`, `environment`, `sdk`.
 - Respostas: `201` criado, `200` atualizado (idempotente pela URL), `401` token inválido,
   `403` token de outro cliente, `422` corpo inválido ou limite de 200 serviços por cliente.

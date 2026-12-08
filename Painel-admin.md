@@ -15,10 +15,15 @@ cliente, IAs, canais, detalhes dos serviços) não são CRUDs simples de entidad
 | Início | `/admin` | todos os papéis |
 | Empresas (listar, criar, editar, desativar) | `/admin/companies` | super-admin |
 | Usuários (listar, criar, editar, desativar) | `/admin/users` | super-admin (todas as empresas) e admin da empresa (só a própria) |
+| Configurações da empresa (token, política de alertas, monitores, IAs, canais) | `/admin/company/{id}/settings` | super-admin e admin da empresa |
+| Usuários da empresa (admin da empresa e usuários comuns) | `/admin/company/{id}/users` | super-admin e admin da empresa |
+| Banco do cliente | `/admin/company/{id}/database` | super-admin e admin da empresa |
+| Serviços | `/admin/company/{id}/services` | todos da empresa |
 
 - Listagens com busca (`?q=`) e paginação (20 por página); estados de vazio.
 - Formulários e ações de desativar protegidos por CSRF; desativar é um POST.
-- O identificador (`slug`) da empresa fica fixo após a criação, porque nomeia o arquivo do cliente.
+- O identificador (`slug`) da empresa fica fixo após a criação: é o id do cliente nos agentes e no estado.
+- Ao criar a empresa, o painel abre as configurações dela mostrando o token da empresa uma única vez.
 - Admin da empresa não escolhe a empresa nem cria super-admin; o servidor força a empresa dele.
 - Ninguém desativa nem muda o papel do próprio usuário.
 - O menu (`templates/admin/_nav.html.twig`) é a base de navegação das telas seguintes.

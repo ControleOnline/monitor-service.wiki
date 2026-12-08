@@ -15,6 +15,9 @@ Executa um ciclo do monitor. É chamado pelo **cron web** externo (a hospedagem 
   clientes ou serviços.
 - O ciclo respeita `MONITOR_RUN_MAX_SECONDS`, abaixo do limite de execução da hospedagem.
 
+Lê a configuração dos clientes do banco (usuário só leitura) pelo cache em disco com validade
+`MONITOR_CATALOG_TTL`; veja [[Configuracao-do-cliente]] e [[Cache-em-disco]].
+
 Resposta (resumo):
 
 ```json
@@ -30,3 +33,9 @@ Resposta (resumo):
   "sourceErrors": {}
 }
 ```
+
+## `POST /monitor/register`
+
+Auto-registro dos agentes de healthcheck (healthcheck-sdk, healthcheck-wordpress) com o **token da empresa**
+(`Authorization: Bearer <token>`), gerado no painel e guardado só como hash no banco. Detalhes em
+[[Registro-e-checks]].

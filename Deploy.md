@@ -10,10 +10,12 @@ Task: [app-community#1859](https://github.com/ControleOnline/app-community/issue
   precisa de Composer).
 - `scripts/ftp-deploy.sh deploy`: envio **incremental** por FTP (lftp). O servidor guarda `.deploy-manifest` com o
   sha1 de cada arquivo; só vai o que mudou. Nada é apagado, exceto `var/cache/prod` (container recompilado).
-- Nunca são enviados nem sobrescritos: `.env.local`, `config/clients/*`, `var/` (estado, filas, cache em disco),
-  testes, docs e arquivos de desenvolvimento.
+- Nunca são enviados nem sobrescritos: `.env.local`, `var/` (estado, filas, cache em disco), testes, docs e
+  arquivos de desenvolvimento. Configuração de cliente não é arquivo: fica no banco ([[Configuracao-do-cliente]]).
 - Depois do envio, o job confere `GET <URL>/health` com a versão do arquivo `VERSION`.
 - Release com migration nova: o job avisa; rode em `/setup`, logado como super-admin.
+- Release da monitor-service#22: a migration importa os `config/clients/*.yaml` que ainda existirem no servidor e
+  os apaga (veja [[Configuracao-do-cliente]]). Confira o resumo em `/setup` e o painel depois.
 - Monitor sem secrets cadastrados: o job só avisa e não falha.
 
 ## O que o dono cadastra (Settings → Secrets and variables → Actions do repo monitor-service)

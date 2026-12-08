@@ -26,8 +26,8 @@ Task: [app-community#1856](https://github.com/ControleOnline/app-community/issue
 | Tipo | Como envia | Configuração |
 |---|---|---|
 | `email` | Symfony Mailer | `MAILER_DSN` e `MONITOR_MAIL_FROM` no `.env.local` |
-| `telegram` | Bot API `sendMessage` (Guzzle) | `bot_token` cifrado no arquivo do cliente; `recipients` = chat ids |
-| `whatsapp` | [`controleonline/whatsapp-sdk`](https://github.com/ControleOnline/whatsapp-sdk-php), a mesma integração do `api-whatsapp` | `provider`, `server_url`/`origin_number` ou `phone_number_id`, `api_key` cifrada |
+| `telegram` | Bot API `sendMessage` (Guzzle) | token do bot cifrado no banco (`channels.bot_token_encrypted`); `recipients` = chat ids |
+| `whatsapp` | [`controleonline/whatsapp-sdk`](https://github.com/ControleOnline/whatsapp-sdk-php), a mesma integração do `api-whatsapp` | `provider`, `server_url`/`origin_number` ou `phone_number_id`, chave da API cifrada no banco |
 
 HTTP externo sempre com `GuzzleHttp\Client` (regra da org), não com o HttpClient do Symfony.
 Limitação conhecida: o whatsapp-sdk 1.0.3 cria o próprio cliente Guzzle sem timeout; o monitor só o chama
