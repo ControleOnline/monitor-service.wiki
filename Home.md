@@ -20,5 +20,5 @@ independentes, não de um servidor único.
 - [[Alertas-e-IA]]: canais, anti-spam, circuit breaker e webhook assinado da IA.
 - [[Healthcheck-dos-frontends]]: proposta para os frontends (aguarda decisão do dono).
 - [[Cache-em-disco]]: como o monitor continua funcionando com o banco fora.
-- [[Deploy]]: build do `vendor/` e envio por FTP.
+- [[Deploy]]: SSH no servidor `dd.controleonline.com`, checkout da release, migrations e cache.
 - [[Fluxo-de-release]]: branches, RC e tags.

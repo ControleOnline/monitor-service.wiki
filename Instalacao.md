@@ -3,10 +3,9 @@
 ## Requisitos
 
 - PHP **8.4.1+**: o projeto usa Symfony 8.2, a versão estável mais nova.
-  Na Locaweb, escolha PHP 8.4 ou superior no painel da hospedagem. Se o plano não oferecer, registrar na
-  issue antes de rebaixar o Symfony.
+  Em produção (`dd.controleonline.com`) roda PHP 8.5 com nginx + php-fpm; veja [[Deploy]].
 - MySQL 8 (ou MariaDB compatível).
-- Sem workers nem processos longos: tudo roda dentro de requisições HTTP curtas (hospedagem compartilhada).
+- Sem workers nem processos longos: tudo roda dentro de requisições HTTP curtas (o cron só chama `/monitor/run`).
 
 ## Desenvolvimento local
 

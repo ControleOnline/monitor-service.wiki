@@ -1,54 +1,74 @@
 # Deploy
 
-Task: [app-community#1859](https://github.com/ControleOnline/app-community/issues/1859).
+Tasks: [monitor-service#29](https://github.com/ControleOnline/monitor-service/issues/29) (SSH no servidor de dev;
+substitui o deploy por FTP da Locaweb, [app-community#1859](https://github.com/ControleOnline/app-community/issues/1859)).
+
+## Onde roda
+
+| Item | Valor |
+|---|---|
+| Servidor | `dd.controleonline.com` (191.252.92.186), nginx + php8.5-fpm |
+| Usuário | `monitor` (dono do código; o FPM roda como `www-data`, com ACL de escrita em `var/`) |
+| Pasta do app | `/home/monitor/c3po` (clone git deste repo; `public/` é a raiz do site) |
+| Nomes | `c3po.controleonline.com`; `r2d2.controleonline.com` é nome alternativo do mesmo app (mesmo vhost) |
+| Segredos | `/home/monitor/c3po/.env.local` (só no servidor, nunca no repo nem no deploy) |
+| Estado | `/home/monitor/c3po/var/` (estado dos checks, cache em disco, locks) |
+| Cron | crontab do `monitor`, a cada minuto: `curl -H "Host: c3po.controleonline.com" -H "X-Forwarded-Proto: https" http://127.0.0.1/monitor/run` |
+| HTTPS | certbot no próprio servidor (`/root/c3po-cert.sh`, log `/root/c3po-cert.log`) |
+
+O deploy não mexe em `.env.local`, `var/`, nginx, crontab nem certbot.
 
 ## Como funciona
 
-- Workflow `.github/workflows/deploy.yml`: roda no push em `master` (merge da RC) para **c3po** e **r2d2**, cada
-  um num job independente. Execução manual (Actions → Deploy monitors) simula por padrão (`dry_run`).
-- `scripts/ftp-deploy.sh build`: `composer install --no-dev --classmap-authoritative` no runner (a hospedagem não
-  precisa de Composer).
-- `scripts/ftp-deploy.sh deploy`: envio **incremental** por FTP (lftp). O servidor guarda `.deploy-manifest` com o
-  sha1 de cada arquivo; só vai o que mudou. Nada é apagado, exceto `var/cache/prod` (container recompilado).
-- Nunca são enviados nem sobrescritos: `.env.local`, `var/` (estado, filas, cache em disco), testes, docs e
-  arquivos de desenvolvimento. Configuração de cliente não é arquivo: fica no banco ([[Configuracao-do-cliente]]).
-- Depois do envio, o job confere `GET <URL>/health` com a versão do arquivo `VERSION`.
-- Release com migration nova: o job avisa; rode em `/setup`, logado como super-admin.
-- Release da monitor-service#22: a migration importa os `config/clients/*.yaml` que ainda existirem no servidor e
-  os apaga (veja [[Configuracao-do-cliente]]). Confira o resumo em `/setup` e o painel depois.
-- Monitor sem secrets cadastrados: o job só avisa e não falha.
+- Workflow `.github/workflows/deploy.yml`: roda no push em `master` (merge da RC). Execução manual (Actions →
+  Deploy monitor (SSH)) publica o commit, tag ou branch informado em `ref` (vazio: o commit da execução); serve
+  também para rollback.
+- O runner entra por SSH como `monitor@dd.controleonline.com` e roda `scripts/deploy.sh` no servidor (o script vai
+  pelo stdin; nada é copiado). Host key fixada no workflow: SSH não aceita servidor desconhecido.
+- `scripts/deploy.sh <sha|tag>` em `/home/monitor/c3po`:
+  1. `git fetch` e `git checkout --force -B master <sha>`: o código troca de uma vez, sem cópia por cima da árvore
+     antiga. `.env.local` e `var/` são ignorados pelo git e ficam como estão.
+  2. `composer install --no-dev --optimize-autoloader`. Se falhar, volta o checkout anterior e para.
+  3. `php bin/console doctrine:migrations:migrate -n` (migrations só avançam; não há rollback automático depois
+     delas).
+  4. `cache:clear` e `cache:warmup` com `APP_ENV=prod`.
+- Depois, o job confere `/health` pelo nginx do próprio servidor (`Host: c3po.controleonline.com`), com a versão
+  do arquivo `VERSION`; não depende do DNS público.
+- Sem o secret cadastrado, o job só avisa e não falha.
+- CI: o job `deploy-script` roda o mesmo script contra um clone descartável no runner (commit anterior no ar,
+  release por cima, `.env.local` e `var/` intactos, migrations em MySQL, `/health`).
 
 ## O que o dono cadastra (Settings → Secrets and variables → Actions do repo monitor-service)
 
 | Tipo | Nome | Conteúdo |
 |---|---|---|
-| secret | `C3PO_FTP_HOST`, `C3PO_FTP_USER`, `C3PO_FTP_PASSWORD` | FTP do c3po |
-| secret (opcional) | `C3PO_FTP_PORT` | porta, se não for 21 |
-| variable | `C3PO_FTP_DIR` | pasta do app no FTP (ex.: `/public_html/c3po`) |
-| variable | `C3PO_URL` | `https://c3po.controleonline.com` |
-| secret/variable | `R2D2_*` | os mesmos, para o r2d2 |
+| secret | `C3PO_SSH_KEY` | chave privada ed25519; a pública fica em `/home/monitor/.ssh/authorized_keys` |
+| variable (opcional) | `C3PO_SSH_HOST` | padrão `dd.controleonline.com` |
+| variable (opcional) | `C3PO_SSH_USER` | padrão `monitor` |
+| variable (opcional) | `C3PO_APP_DIR` | padrão `/home/monitor/c3po` |
+| variable (opcional) | `C3PO_HOSTNAME` | vhost do smoke test, padrão `c3po.controleonline.com` (ou `r2d2.controleonline.com`) |
+| variable (opcional) | `C3PO_SSH_KNOWN_HOSTS` | linha do known_hosts, se a host key do servidor mudar |
 
-## Primeira instalação em cada monitor
+Os antigos `C3PO_FTP_*`, `R2D2_FTP_*`, `C3PO_FTP_DIR` e `C3PO_URL` não são mais usados e podem ser apagados.
 
-1. Subdomínio na Locaweb (`c3po.controleonline.com`, `r2d2...`) com PHP **8.4+** e HTTPS. Se der para escolher,
-   aponte a raiz do domínio para `<pasta>/public`; se não, o `.htaccess` da raiz redireciona tudo para `public/`.
-2. Banco MySQL do monitor criado no painel.
-3. `.env.local` no servidor (pelo FTP), a partir do `.env.example`: `APP_ENV=prod`, `APP_SECRET`, `DATABASE_URL`,
-   `DATABASE_READONLY_URL`, `MONITOR_NAME` (`c3po`/`r2d2`), `MONITOR_SECRET_KEY`,
-   `MAILER_DSN` e `MONITOR_MAIL_FROM`.
-4. Rodar o workflow (manual, `dry_run` desmarcado) ou fazer o próximo release.
-5. Abrir `/setup` logo em seguida e criar o super-admin (as migrations rodam junto). Não há token.
+## Deploy à mão (no servidor)
 
-## Cron web
+```bash
+ssh monitor@dd.controleonline.com   # ou root e depois: sudo -iu monitor
+cd ~/c3po
+bash scripts/deploy.sh master       # ou um sha / tag vX.Y.Z
+curl -s -H "Host: c3po.controleonline.com" http://127.0.0.1/health
+```
 
-A Locaweb compartilhada não roda processo longo nem cron frequente: um serviço externo chama o monitor.
+Rollback: o mesmo comando com a tag ou o sha anterior (o job e o script mostram `anterior -> novo`).
 
-- O painel da Locaweb não serve: o Crontab da hospedagem só libera as horas 2 e 3, e o agendador HTTP roda no
-  máximo uma vez por dia em cada horário.
-- Serviço: **cron-job.org** (gratuito, intervalo de 1 minuto, timeout de 30 s).
-- Um job por monitor, de preferência em contas separadas (a falha de uma conta não para os dois):
-  `GET https://c3po.controleonline.com/monitor/run`, **a cada 1 minuto**, e o mesmo para o r2d2. **Sem token**:
-  o cron não carrega segredo.
-- `MONITOR_RUN_MAX_SECONDS=20` mantém cada chamada abaixo do timeout do serviço; o lock descarta chamadas
-  simultâneas e o `min_interval` de cada serviço impede checagens extras, então chamadas a mais são inofensivas.
-- Ative "avisar em falha" no cron-job.org: se o próprio monitor cair, alguém fica sabendo.
+## Primeira instalação
+
+1. Usuário `monitor`, clone em `/home/monitor/c3po`, chave pública do deploy em `~monitor/.ssh/authorized_keys`.
+2. Banco MySQL do monitor.
+3. `.env.local` a partir do `.env.example`: `APP_ENV=prod`, `APP_SECRET`, `DATABASE_URL`, `DATABASE_READONLY_URL`,
+   `MONITOR_NAME` (`c3po`), `MONITOR_SECRET_KEY`, `MAILER_DSN` e `MONITOR_MAIL_FROM`; permissão `640`.
+4. ACL em `var/` para o `www-data` do FPM; vhost nginx com `root /home/monitor/c3po/public` para
+   `c3po.controleonline.com` e `r2d2.controleonline.com`; certbot.
+5. `bash scripts/deploy.sh master`, depois `/setup` para criar o super-admin (sem token).
+6. Cron do `monitor` chamando `/monitor/run` a cada minuto (linha acima).
