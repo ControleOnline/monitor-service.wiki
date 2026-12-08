@@ -14,7 +14,8 @@ substitui o deploy por FTP da Locaweb, [app-community#1859](https://github.com/C
 | Segredos | `/home/monitor/c3po/.env.local` (só no servidor, nunca no repo nem no deploy) |
 | Estado | `/home/monitor/c3po/var/` (estado dos checks, cache em disco, locks) |
 | Cron | crontab do `monitor`, a cada minuto: `curl -H "Host: c3po.controleonline.com" -H "X-Forwarded-Proto: https" http://127.0.0.1/monitor/run` |
-| HTTPS | certbot no próprio servidor (`/root/c3po-cert.sh`, log `/root/c3po-cert.log`) |
+| HTTPS | certbot no próprio servidor (`/root/c3po-cert.sh`, log `/root/c3po-cert.log`). Hoje só há certificado do `r2d2`; o do `c3po` sai quando o DNS resolver |
+| Porta 80 | só redireciona para HTTPS (certbot): `r2d2` → 301, `c3po` → 404 enquanto não tiver certificado. Chamada local vai por HTTPS com `--resolve` |
 
 O deploy não mexe em `.env.local`, `var/`, nginx, crontab nem certbot.
 
@@ -32,8 +33,9 @@ O deploy não mexe em `.env.local`, `var/`, nginx, crontab nem certbot.
   3. `php bin/console doctrine:migrations:migrate -n` (migrations só avançam; não há rollback automático depois
      delas).
   4. `cache:clear` e `cache:warmup` com `APP_ENV=prod`.
-- Depois, o job confere `/health` pelo nginx do próprio servidor (`Host: c3po.controleonline.com`), com a versão
-  do arquivo `VERSION`; não depende do DNS público.
+- Depois, o job confere `/health` pelo nginx do próprio servidor, por HTTPS no loopback
+  (`curl -k --resolve c3po.controleonline.com:443:127.0.0.1`), com a versão do arquivo `VERSION`; não depende do
+  DNS público.
 - Sem o secret cadastrado, o job só avisa e não falha.
 - CI: o job `deploy-script` roda o mesmo script contra um clone descartável no runner (commit anterior no ar,
   release por cima, `.env.local` e `var/` intactos, migrations em MySQL, `/health`).
@@ -57,7 +59,7 @@ Os antigos `C3PO_FTP_*`, `R2D2_FTP_*`, `C3PO_FTP_DIR` e `C3PO_URL` não são mai
 ssh monitor@dd.controleonline.com   # ou root e depois: sudo -iu monitor
 cd ~/c3po
 bash scripts/deploy.sh master       # ou um sha / tag vX.Y.Z
-curl -s -H "Host: c3po.controleonline.com" http://127.0.0.1/health
+curl -sk --resolve c3po.controleonline.com:443:127.0.0.1 https://c3po.controleonline.com/health
 ```
 
 Rollback: o mesmo comando com a tag ou o sha anterior (o job e o script mostram `anterior -> novo`).
