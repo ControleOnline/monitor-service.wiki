@@ -32,7 +32,7 @@ Task: [app-community#1859](https://github.com/ControleOnline/app-community/issue
    aponte a raiz do domínio para `<pasta>/public`; se não, o `.htaccess` da raiz redireciona tudo para `public/`.
 2. Banco MySQL do monitor criado no painel.
 3. `.env.local` no servidor (pelo FTP), a partir do `.env.example`: `APP_ENV=prod`, `APP_SECRET`, `DATABASE_URL`,
-   `DATABASE_READONLY_URL`, `MONITOR_NAME` (`c3po`/`r2d2`), `MONITOR_RUN_TOKEN`, `MONITOR_SECRET_KEY`,
+   `DATABASE_READONLY_URL`, `MONITOR_NAME` (`c3po`/`r2d2`), `MONITOR_SECRET_KEY`,
    `MAILER_DSN` e `MONITOR_MAIL_FROM`.
 4. Rodar o workflow (manual, `dry_run` desmarcado) ou fazer o próximo release.
 5. Abrir `/setup` logo em seguida e criar o super-admin (as migrations rodam junto). Não há token.
@@ -41,10 +41,12 @@ Task: [app-community#1859](https://github.com/ControleOnline/app-community/issue
 
 A Locaweb compartilhada não roda processo longo nem cron frequente: um serviço externo chama o monitor.
 
-- Serviço: **cron-job.org** (gratuito, intervalo de 1 minuto, cabeçalho personalizado, timeout de 30 s).
+- O painel da Locaweb não serve: o Crontab da hospedagem só libera as horas 2 e 3, e o agendador HTTP roda no
+  máximo uma vez por dia em cada horário.
+- Serviço: **cron-job.org** (gratuito, intervalo de 1 minuto, timeout de 30 s).
 - Um job por monitor, de preferência em contas separadas (a falha de uma conta não para os dois):
-  `GET https://c3po.controleonline.com/monitor/run` com o cabeçalho `Authorization: Bearer <MONITOR_RUN_TOKEN>`,
-  **a cada 1 minuto**, e o mesmo para o r2d2 com o token dele.
+  `GET https://c3po.controleonline.com/monitor/run`, **a cada 1 minuto**, e o mesmo para o r2d2. **Sem token**:
+  o cron não carrega segredo.
 - `MONITOR_RUN_MAX_SECONDS=20` mantém cada chamada abaixo do timeout do serviço; o lock descarta chamadas
-  simultâneas. O token nunca vai na URL do cron (o `?token=` existe, mas fica no log do serviço).
+  simultâneas e o `min_interval` de cada serviço impede checagens extras, então chamadas a mais são inofensivas.
 - Ative "avisar em falha" no cron-job.org: se o próprio monitor cair, alguém fica sabendo.

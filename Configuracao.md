@@ -10,7 +10,6 @@
 | `DATABASE_URL` | MySQL do monitor com usuário do **admin** (leitura e escrita). |
 | `DATABASE_READONLY_URL` | Mesmo banco com usuário **só leitura** (`SELECT`), usado pelo ciclo do monitor. |
 | `MONITOR_NAME` | Nome da instância (`c3po`, `r2d2`...). Aparece no resumo e nos alertas. |
-| `MONITOR_RUN_TOKEN` | Token do `/monitor/run`. Vazio = sempre 401. |
 | `MONITOR_RUN_MAX_SECONDS` | Tempo máximo de um ciclo (padrão 20 s). |
 | `MONITOR_CATALOG_TTL` | Validade, em segundos, do catálogo em cache (padrão 300). |
 
