@@ -25,10 +25,11 @@ O isolamento é feito pelos voters `CompanyVoter` (`COMPANY_VIEW`, `COMPANY_MANA
 
 A hospedagem pode não ter SSH, então há dois caminhos:
 
-1. **Web (uma vez)**: defina `MONITOR_SETUP_TOKEN` no `.env.local`, abra `/setup`, informe o token, nome, e-mail
-   e senha (mínimo 12 caracteres). O setup executa as migrations pendentes e cria o super-admin se ainda não
-   existir. Depois, **remova** `MONITOR_SETUP_TOKEN` (sem ele `/setup` responde 404).
-   O mesmo `/setup` serve para aplicar migrations novas após um deploy.
+1. **Web, sem token**: enquanto não existe super-admin, `/setup` fica aberto. Informe nome, e-mail e senha
+   (mínimo 12 caracteres); ele executa as migrations pendentes e cria o super-admin. Faça isso logo após o
+   primeiro deploy: quem abrir primeiro cria o super-admin.
+   Depois disso, `/setup` só abre para super-admin logado e serve para aplicar migrations novas após um deploy.
+   Tokens existem só por empresa (registro dos agentes no monitor), nunca no setup.
 2. **CLI** (se houver SSH):
    ```bash
    php bin/console doctrine:migrations:migrate

@@ -13,7 +13,7 @@ Task: [app-community#1859](https://github.com/ControleOnline/app-community/issue
 - Nunca são enviados nem sobrescritos: `.env.local`, `config/clients/*`, `var/` (estado, filas, cache em disco),
   testes, docs e arquivos de desenvolvimento.
 - Depois do envio, o job confere `GET <URL>/health` com a versão do arquivo `VERSION`.
-- Release com migration nova: o job avisa; rode em `/setup` (pôr `MONITOR_SETUP_TOKEN` temporário no `.env.local`).
+- Release com migration nova: o job avisa; rode em `/setup`, logado como super-admin.
 - Monitor sem secrets cadastrados: o job só avisa e não falha.
 
 ## O que o dono cadastra (Settings → Secrets and variables → Actions do repo monitor-service)
@@ -33,9 +33,9 @@ Task: [app-community#1859](https://github.com/ControleOnline/app-community/issue
 2. Banco MySQL do monitor criado no painel.
 3. `.env.local` no servidor (pelo FTP), a partir do `.env.example`: `APP_ENV=prod`, `APP_SECRET`, `DATABASE_URL`,
    `DATABASE_READONLY_URL`, `MONITOR_NAME` (`c3po`/`r2d2`), `MONITOR_RUN_TOKEN`, `MONITOR_SECRET_KEY`,
-   `MAILER_DSN`, `MONITOR_MAIL_FROM` e, só durante a instalação, `MONITOR_SETUP_TOKEN`.
+   `MAILER_DSN` e `MONITOR_MAIL_FROM`.
 4. Rodar o workflow (manual, `dry_run` desmarcado) ou fazer o próximo release.
-5. Abrir `/setup`, rodar as migrations e criar o super-admin; depois remover `MONITOR_SETUP_TOKEN`.
+5. Abrir `/setup` logo em seguida e criar o super-admin (as migrations rodam junto). Não há token.
 
 ## Cron web
 
