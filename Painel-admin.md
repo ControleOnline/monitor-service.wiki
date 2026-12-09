@@ -11,7 +11,8 @@ cliente, IAs, canais, detalhes dos serviços) não são CRUDs simples de entidad
 
 | Tela | Rota | Quem acessa |
 | --- | --- | --- |
-| Login | `/login` | público |
+| Documentação da API | `/` | público (veja [[Endpoints]]) |
+| Login | `/login` | público; depois do login volta para a página pedida (padrão `/admin`) |
 | Início | `/admin` | todos os papéis |
 | Empresas (listar, criar, editar, desativar) | `/admin/companies` | super-admin |
 | Usuários (listar, criar, editar, desativar) | `/admin/users` | super-admin (todas as empresas) e admin da empresa (só a própria) |

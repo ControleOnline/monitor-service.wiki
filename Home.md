@@ -15,7 +15,7 @@ independentes, não de um servidor único.
 - [[Painel-admin]]: telas, permissões e a escolha por Twig simples.
 - [[Configuracao-do-cliente]]: tudo no banco: token da empresa, alertas, monitores, IAs, canais e usuários.
 - [[Banco-do-cliente]]: conexão com o banco do cliente e leitura das tenancies.
-- [[Endpoints]]: `/health`, `/monitor/run` (token, limite de tempo, resumo) e `/monitor/register`.
+- [[Endpoints]]: documentação da API na raiz (`/`, spec em `/docs.json`), `/health`, `/monitor/run` e `/monitor/register`.
 - [[Registro-e-checks]]: auto-registro do SDK, ciclo de checks, estado e tela de serviços.
 - [[Alertas-e-IA]]: canais, anti-spam, circuit breaker e webhook assinado da IA.
 - [[Healthcheck-dos-frontends]]: proposta para os frontends (aguarda decisão do dono).
