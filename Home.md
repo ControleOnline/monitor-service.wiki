@@ -18,6 +18,7 @@ independentes, não de um servidor único.
 - [[Endpoints]]: documentação da API na raiz (`/`, spec em `/docs.json`), `/health`, `/monitor/run` e `/monitor/register`.
 - [[Registro-e-checks]]: auto-registro do SDK, ciclo de checks, estado e tela de serviços.
 - [[Alertas-e-IA]]: canais, anti-spam, circuit breaker e webhook assinado da IA.
+- [[Paperclip]]: issue por incidente para o agente responsável e qual credencial gerar.
 - [[Healthcheck-dos-frontends]]: proposta para os frontends (aguarda decisão do dono).
 - [[Cache-em-disco]]: como o monitor continua funcionando com o banco fora.
 - [[Deploy]]: SSH no servidor `dd.controleonline.com`, checkout da release, migrations e cache.
